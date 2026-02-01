@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:AudioTourApp.Models"
+             xmlns:vm="clr-namespace:AudioTourApp.ViewModels"
+             x:Class="AudioTourApp.Views.HistoryPage"
+             x:DataType="vm:MainViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F9FAFB">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <Grid Grid.Row="0" Padding="18,44,18,16">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#EA580C" Offset="0"/>
+                    <GradientStop Color="#F97316" Offset="1"/>
+                </LinearGradientBrush>
+            </Grid.Background>
+            <VerticalStackLayout>
+                <Label Text="Lịch Sử Thuyết Minh" FontSize="18" FontAttributes="Bold"
+                       TextColor="White" Margin="0,0,0,2"/>
+                <Label Text="Các địa điểm đã nghe thuyết minh" FontSize="11" TextColor="#FED7AA"/>
+            </VerticalStackLayout>
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="14" Spacing="8">
+
+                <Border Stroke="#E5E7EB" StrokeThickness="1" StrokeShape="RoundRectangle 16" BackgroundColor="White">
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding NarrationHistory}" Padding="4">
+                        <BindableLayout.EmptyView>
+                            <VerticalStackLayout Padding="32" HorizontalOptions="Center">
+                                <Label Text="Chưa có lịch sử" FontSize="13" TextColor="#9CA3AF"
+                                       HorizontalOptions="Center" Margin="0,8,0,0"/>
+                                <Label Text="Bật GPS và đến gần các địa điểm để nghe thuyết minh tự động"
+                                       FontSize="11" TextColor="#D1D5DB" HorizontalOptions="Center"
+                                       HorizontalTextAlignment="Center" Margin="0,4,0,0"/>
+                            </VerticalStackLayout>
+                        </BindableLayout.EmptyView>
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:NarrationHistory">
+                                <Grid Padding="14,12" ColumnDefinitions="Auto,*,Auto">
+                                    <Border Grid.Column="0" BackgroundColor="#FFF7ED"
+                                            StrokeShape="RoundRectangle 10" Stroke="Transparent"
+                                            WidthRequest="40" HeightRequest="40" VerticalOptions="Center">
+                                        <Label Text="Audio" FontSize="12"
+                                               HorizontalOptions="Center" VerticalOptions="Center"/>
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Margin="12,0" Spacing="2">
+                                        <Label Text="{Binding PoiId, StringFormat='POI #{0}'}"
+                                               FontSize="13" FontAttributes="Bold" TextColor="#1F2937"/>
+                                        <Label FontSize="10" TextColor="#9CA3AF">
+                                            <Label.Text>
+                                                <MultiBinding StringFormat="{}{0} · {1}">
+                                                    <Binding Path="LanguageCode"/>
+                                                    <Binding Path="TriggerType"/>
+                                                </MultiBinding>
+                                            </Label.Text>
+                                        </Label>
+                                        <Label Text="{Binding CreatedAt, StringFormat='{}{0:dd/MM HH:mm}'}"
+                                               FontSize="10" TextColor="#D1D5DB"/>
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="2" VerticalOptions="Center">
+                                        <Label Text="{Binding ListenDurationSeconds, StringFormat='{0}s'}"
+                                               FontSize="12" FontAttributes="Bold" TextColor="#E85D04"
+                                               HorizontalOptions="End"/>
+                                        <Label Text="{Binding IsSynced, Converter={StaticResource SyncStatusTextConverter}}"
+                                               FontSize="9" TextColor="#9CA3AF" HorizontalOptions="End"/>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Button Text="Đồng bộ lịch sử lên server"
+                        Command="{Binding SyncHistoryCommand}"
+                        BackgroundColor="#4A4E69" TextColor="White"
+                        CornerRadius="14" HeightRequest="48" FontSize="13"
+                        FontAttributes="Bold"/>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

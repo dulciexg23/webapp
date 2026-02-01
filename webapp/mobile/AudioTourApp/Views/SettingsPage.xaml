@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AudioTourApp.ViewModels"
+             x:Class="AudioTourApp.Views.SettingsPage"
+             x:DataType="vm:MainViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F9FAFB">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <Grid Grid.Row="0" Padding="18,44,18,16">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#EA580C" Offset="0"/>
+                    <GradientStop Color="#F97316" Offset="1"/>
+                </LinearGradientBrush>
+            </Grid.Background>
+            <VerticalStackLayout>
+                <Label Text="Cài Đặt" FontSize="18" FontAttributes="Bold"
+                       TextColor="White" Margin="0,0,0,2"/>
+                <Label Text="Ngôn ngữ, máy chủ, kết nối" FontSize="11" TextColor="#FED7AA"/>
+            </VerticalStackLayout>
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="14" Spacing="12">
+
+                <VerticalStackLayout Spacing="0">
+                    <Label Text="NGÔN NGỮ THUYẾT MINH"
+                           FontSize="10" FontAttributes="Bold" TextColor="#9CA3AF"
+                           Margin="4,0,0,6" CharacterSpacing="1"/>
+                    <Border Stroke="#E5E7EB" StrokeThickness="1"
+                            StrokeShape="RoundRectangle 16" BackgroundColor="White">
+                        <VerticalStackLayout Padding="16">
+                            <Label Text="Chọn ngôn ngữ bạn muốn nghe thuyết minh:"
+                                   FontSize="12" TextColor="#6B7280" Margin="0,0,0,10"/>
+                            <Grid ColumnDefinitions="*,12,*" ColumnSpacing="0" RowDefinitions="Auto,12,Auto,12,Auto">
+                                <Border Grid.Column="0" Grid.Row="0"
+                                        StrokeShape="RoundRectangle 12"
+                                        BackgroundColor="{Binding SelectedLanguage, Converter={StaticResource LangActiveColorConverter}, ConverterParameter=vi}"
+                                        Stroke="{Binding SelectedLanguage, Converter={StaticResource LangActiveBorderConverter}, ConverterParameter=vi}">
+                                    <Button Text="Tiếng Việt" Command="{Binding SetLanguageCommand}"
+                                            CommandParameter="vi" BackgroundColor="Transparent"
+                                            TextColor="{Binding SelectedLanguage, Converter={StaticResource LangActiveTextConverter}, ConverterParameter=vi}"
+                                            FontSize="12" HeightRequest="44"/>
+                                </Border>
+                                <Border Grid.Column="2" Grid.Row="0"
+                                        StrokeShape="RoundRectangle 12"
+                                        BackgroundColor="{Binding SelectedLanguage, Converter={StaticResource LangActiveColorConverter}, ConverterParameter=en}"
+                                        Stroke="{Binding SelectedLanguage, Converter={StaticResource LangActiveBorderConverter}, ConverterParameter=en}">
+                                    <Button Text="English" Command="{Binding SetLanguageCommand}"
+                                            CommandParameter="en" BackgroundColor="Transparent"
+                                            TextColor="{Binding SelectedLanguage, Converter={StaticResource LangActiveTextConverter}, ConverterParameter=en}"
+                                            FontSize="12" HeightRequest="44"/>
+                                </Border>
+                                <Border Grid.Column="0" Grid.Row="2"
+                                        StrokeShape="RoundRectangle 12"
+                                        BackgroundColor="{Binding SelectedLanguage, Converter={StaticResource LangActiveColorConverter}, ConverterParameter=zh}"
+                                        Stroke="{Binding SelectedLanguage, Converter={StaticResource LangActiveBorderConverter}, ConverterParameter=zh}">
+                                    <Button Text="中文" Command="{Binding SetLanguageCommand}"
+                                            CommandParameter="zh" BackgroundColor="Transparent"
+                                            TextColor="{Binding SelectedLanguage, Converter={StaticResource LangActiveTextConverter}, ConverterParameter=zh}"
+                                            FontSize="12" HeightRequest="44"/>
+                                </Border>
+                                <Border Grid.Column="2" Grid.Row="2"
+                                        StrokeShape="RoundRectangle 12"
+                                        BackgroundColor="{Binding SelectedLanguage, Converter={StaticResource LangActiveColorConverter}, ConverterParameter=ko}"
+                                        Stroke="{Binding SelectedLanguage, Converter={StaticResource LangActiveBorderConverter}, ConverterParameter=ko}">
+                                    <Button Text="한국어" Command="{Binding SetLanguageCommand}"
+                                            CommandParameter="ko" BackgroundColor="Transparent"
+                                            TextColor="{Binding SelectedLanguage, Converter={StaticResource LangActiveTextConverter}, ConverterParameter=ko}"
+                                            FontSize="12" HeightRequest="44"/>
+                                </Border>
+                                <Border Grid.Column="0" Grid.Row="4"
+                                        StrokeShape="RoundRectangle 12"
+                                        BackgroundColor="{Binding SelectedLanguage, Converter={StaticResource LangActiveColorConverter}, ConverterParameter=ja}"
+                                        Stroke="{Binding SelectedLanguage, Converter={StaticResource LangActiveBorderConverter}, ConverterParameter=ja}">
+                                    <Button Text="日本語" Command="{Binding SetLanguageCommand}"
+                                            CommandParameter="ja" BackgroundColor="Transparent"
+                                            TextColor="{Binding SelectedLanguage, Converter={StaticResource LangActiveTextConverter}, ConverterParameter=ja}"
+                                            FontSize="12" HeightRequest="44"/>
+                                </Border>
+                                <Border Grid.Column="2" Grid.Row="4"
+                                        StrokeShape="RoundRectangle 12"
+                                        BackgroundColor="{Binding SelectedLanguage, Converter={StaticResource LangActiveColorConverter}, ConverterParameter=fr}"
+                                        Stroke="{Binding SelectedLanguage, Converter={StaticResource LangActiveBorderConverter}, ConverterParameter=fr}">
+                                    <Button Text="Français" Command="{Binding SetLanguageCommand}"
+                                            CommandParameter="fr" BackgroundColor="Transparent"
+                                            TextColor="{Binding SelectedLanguage, Converter={StaticResource LangActiveTextConverter}, ConverterParameter=fr}"
+                                            FontSize="12" HeightRequest="44"/>
+                                </Border>
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="0">
+                    <Label Text="MÁY CHỦ API"
+                           FontSize="10" FontAttributes="Bold" TextColor="#9CA3AF"
+                           Margin="4,0,0,6" CharacterSpacing="1"/>
+                    <Border Stroke="#E5E7EB" StrokeThickness="1"
+                            StrokeShape="RoundRectangle 16" BackgroundColor="White">
+                        <VerticalStackLayout Padding="16" Spacing="10">
+                            <Label Text="Địa chỉ server để đồng bộ POI và lịch sử:"
+                                   FontSize="12" TextColor="#6B7280"/>
+                            <Border Stroke="#E5E7EB" StrokeThickness="1.5"
+                                    StrokeShape="RoundRectangle 10" BackgroundColor="#F9FAFB">
+                                <Entry Text="{Binding ApiServerUrl}"
+                                       Placeholder="https://your-domain/api"
+                                       FontSize="12" Keyboard="Url"
+                                       Margin="4,0"/>
+                            </Border>
+
+                            <Border BackgroundColor="#F0FDF4" StrokeShape="RoundRectangle 8"
+                                    Stroke="Transparent" Padding="10,8">
+                                <Label Text="{Binding ServerStatus}" FontSize="11"
+                                       TextColor="{Binding ServerStatus, Converter={StaticResource StatusColorConverter}}"/>
+                            </Border>
+
+                            <Grid ColumnDefinitions="*,8,*" ColumnSpacing="0">
+                                <Button Grid.Column="0"
+                                        Text="Lưu URL"
+                                        Command="{Binding SaveApiUrlCommand}"
+                                        BackgroundColor="#E85D04" TextColor="White"
+                                        CornerRadius="10" HeightRequest="42" FontSize="12"
+                                        FontAttributes="Bold"/>
+                                <Button Grid.Column="2"
+                                        Text="Test kết nối"
+                                        Command="{Binding CheckServerCommand}"
+                                        IsEnabled="{Binding IsCheckingServer, Converter={StaticResource InverseBoolConverter}}"
+                                        BackgroundColor="#4A4E69" TextColor="White"
+                                        CornerRadius="10" HeightRequest="42" FontSize="12"/>
+                            </Grid>
+
+                            <Label FontSize="10" TextColor="#9CA3AF">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="Emulator: " FontAttributes="Bold"/>
+                                        <Span Text="http://10.0.2.2:18080/api"/>
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
+                <Button Text="Đồng bộ toàn bộ dữ liệu từ server"
+                        Command="{Binding SyncDataCommand}"
+                        BackgroundColor="#E85D04" TextColor="White"
+                        CornerRadius="14" HeightRequest="52"
+                        FontAttributes="Bold" FontSize="14"/>
+
+                <Border Stroke="#E5E7EB" StrokeThickness="1" StrokeShape="RoundRectangle 16"
+                        BackgroundColor="White" Padding="16">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Thông tin ứng dụng" FontSize="12" FontAttributes="Bold"
+                               TextColor="#374151"/>
+                        <Label Text="Vĩnh Khánh Tour v1.0" FontSize="11" TextColor="#6B7280"/>
+                        <Label Text="Phố Ẩm Thực Vĩnh Khánh, TP.HCM" FontSize="11" TextColor="#6B7280"/>
+                        <Label Text="ASP.NET Core 9 + MySQL" FontSize="11" TextColor="#6B7280"/>
+                        <Label Text="Offline SQLite + GPS Geofence" FontSize="11" TextColor="#6B7280"/>
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

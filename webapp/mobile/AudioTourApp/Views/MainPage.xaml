@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AudioTourApp.ViewModels"
+             x:Class="AudioTourApp.Views.MainPage"
+             x:DataType="vm:MainViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="#F3F4F6">
+
+    <Grid RowDefinitions="Auto,*,Auto,12"
+          RowSpacing="0">
+
+        <Grid Grid.Row="0"
+              Padding="16,18,16,14"
+              BackgroundColor="#F95B00">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Bản Đồ Geofence"
+                       FontFamily="Georgia"
+                       FontSize="22"
+                       FontAttributes="Bold"
+                       TextColor="#7C2D12" />
+                <Label Text="Vị trí GPS và vùng kích hoạt thuyết minh"
+                       FontSize="13"
+                       TextColor="#FFE7D0" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <WebView Source="{Binding MapHtmlSource}" />
+
+            <Border VerticalOptions="End"
+                    Margin="14,0,14,18"
+                    Padding="14,12"
+                    BackgroundColor="White"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 20">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto"
+                      ColumnDefinitions="*,Auto"
+                      RowSpacing="6">
+                    <VerticalStackLayout Grid.Row="0"
+                                         Grid.Column="0"
+                                         Spacing="2">
+                        <Label Text="GPS hiện tại"
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="#6B7280" />
+                        <Label FontSize="12"
+                               TextColor="#94A3B8">
+                            <Label.Text>
+                                <MultiBinding StringFormat="{}{0:F5}, {1:F5}">
+                                    <Binding Path="CurrentLat" />
+                                    <Binding Path="CurrentLng" />
+                                </MultiBinding>
+                            </Label.Text>
+                        </Label>
+                    </VerticalStackLayout>
+
+                    <Button Grid.Row="0"
+                            Grid.Column="1"
+                            Text="{Binding PrimaryActionText}"
+                            Command="{Binding ToggleTrackingCommand}"
+                            BackgroundColor="#FF7A00"
+                            TextColor="White"
+                            CornerRadius="18"
+                            Padding="18,8"
+                            FontAttributes="Bold"
+                            FontSize="13" />
+
+                    <Border Grid.Row="1"
+                            Grid.ColumnSpan="2"
+                            IsVisible="{Binding HasNarrationPreview}"
+                            BackgroundColor="#FFF7ED"
+                            Stroke="#FED7AA"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="10,8">
+                        <Grid ColumnDefinitions="*,Auto"
+                              ColumnSpacing="10">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding NarrationBannerTitle}"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="#C2410C" />
+                                <Label Text="{Binding NarrationBannerText}"
+                                       FontSize="11"
+                                       LineBreakMode="TailTruncation"
+                                       MaxLines="3"
+                                       TextColor="#7C2D12" />
+                            </VerticalStackLayout>
+
+                            <Button Grid.Column="1"
+                                    Text="Phat lai"
+                                    Command="{Binding ReplayLastNarrationCommand}"
+                                    VerticalOptions="Center"
+                                    BackgroundColor="#F97316"
+                                    TextColor="White"
+                                    CornerRadius="14"
+                                    Padding="12,6"
+                                    FontSize="11"
+                                    FontAttributes="Bold" />
+                        </Grid>
+                    </Border>
+
+                    <ScrollView Grid.Row="2"
+                                Grid.ColumnSpan="2"
+                                Orientation="Horizontal">
+                        <HorizontalStackLayout BindableLayout.ItemsSource="{Binding NearbyPoiTags}"
+                                               Spacing="6">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Border BackgroundColor="#FFF1E7"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 12"
+                                            Padding="8,4">
+                                        <Label Text="{Binding .}"
+                                               FontSize="11"
+                                               TextColor="#F97316" />
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </HorizontalStackLayout>
+                    </ScrollView>
+
+                    <Label Grid.Row="3"
+                           Grid.ColumnSpan="2"
+                           Text="{Binding StatusText}"
+                           FontSize="12"
+                           TextColor="#64748B" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="2"
+              BackgroundColor="White"
+              Padding="10,8,10,10"
+              ColumnDefinitions="*,*,*,*,Auto">
+
+            <Button Grid.Column="0"
+                    Text="Trang chủ"
+                    FontSize="11"
+                    TextColor="#9CA3AF"
+                    BackgroundColor="Transparent"
+                    Clicked="OnHomeClicked" />
+
+            <Border Grid.Column="1"
+                    BackgroundColor="#FFF4EA"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 18"
+                    Padding="4,0">
+                <Button Text="Bản đồ"
+                        FontSize="11"
+                        TextColor="#F95B00"
+                        BackgroundColor="Transparent" />
+            </Border>
+
+            <Button Grid.Column="2"
+                    Text="Lịch sử"
+                    FontSize="11"
+                    TextColor="#9CA3AF"
+                    BackgroundColor="Transparent"
+                    Clicked="OnHistoryClicked" />
+
+            <Button Grid.Column="3"
+                    Text="Cài đặt"
+                    FontSize="11"
+                    TextColor="#9CA3AF"
+                    BackgroundColor="Transparent"
+                    Clicked="OnSettingsClicked" />
+
+            <Border Grid.Column="4"
+                    BackgroundColor="#FF7A00"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 18"
+                    Padding="4,0">
+                <Button Text="QR Scan"
+                        FontSize="11"
+                        FontAttributes="Bold"
+                        TextColor="White"
+                        BackgroundColor="Transparent"
+                        Clicked="OnQrClicked" />
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="3"
+                HorizontalOptions="Center"
+                WidthRequest="110"
+                HeightRequest="5"
+                BackgroundColor="#9CA3AF"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 3"
+                Margin="0,2,0,4" />
+    </Grid>
+</ContentPage>

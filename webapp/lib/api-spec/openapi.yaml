@@ -1,0 +1,784 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 1.0.0
+  description: |
+    API cho hệ thống thuyết minh tự động đa ngôn ngữ phố ẩm thực.
+    Hỗ trợ GPS tracking, Geofence, TTS/Audio, QR Code và quản trị nội dung (CMS).
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health check
+  - name: poi
+    description: Điểm thuyết minh (Point of Interest)
+  - name: audio
+    description: Quản lý file audio
+  - name: translation
+    description: Bản dịch đa ngôn ngữ
+  - name: tour
+    description: Quản lý tour tham quan
+  - name: history
+    description: Lịch sử sử dụng và analytics
+  - name: language
+    description: Ngôn ngữ được hỗ trợ
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  # ─── POI ───────────────────────────────────────────────────────────────────
+  /pois:
+    get:
+      operationId: listPois
+      tags: [poi]
+      summary: Lấy danh sách POI
+      parameters:
+        - name: tourId
+          in: query
+          schema:
+            type: integer
+          description: Lọc theo tour
+        - name: languageCode
+          in: query
+          schema:
+            type: string
+          description: Mã ngôn ngữ (vi, en, zh, ...)
+      responses:
+        "200":
+          description: Danh sách POI
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Poi"
+    post:
+      operationId: createPoi
+      tags: [poi]
+      summary: Tạo POI mới
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePoiInput"
+      responses:
+        "201":
+          description: POI đã tạo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Poi"
+
+  /pois/{id}:
+    get:
+      operationId: getPoiById
+      tags: [poi]
+      summary: Lấy chi tiết POI
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Chi tiết POI
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PoiDetail"
+        "404":
+          description: Không tìm thấy
+    put:
+      operationId: updatePoi
+      tags: [poi]
+      summary: Cập nhật POI
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePoiInput"
+      responses:
+        "200":
+          description: POI đã cập nhật
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Poi"
+    delete:
+      operationId: deletePoi
+      tags: [poi]
+      summary: Xóa POI
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Đã xóa
+
+  /pois/nearby:
+    get:
+      operationId: getNearbyPois
+      tags: [poi]
+      summary: Tìm POI gần vị trí người dùng
+      parameters:
+        - name: lat
+          in: query
+          required: true
+          schema:
+            type: number
+          description: Vĩ độ
+        - name: lng
+          in: query
+          required: true
+          schema:
+            type: number
+          description: Kinh độ
+        - name: radius
+          in: query
+          schema:
+            type: number
+            default: 50
+          description: Bán kính tìm kiếm (mét)
+        - name: languageCode
+          in: query
+          schema:
+            type: string
+            default: vi
+      responses:
+        "200":
+          description: Danh sách POI gần nhất
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NearbyPoi"
+
+  /pois/qr/{qrCode}:
+    get:
+      operationId: getPoiByQrCode
+      tags: [poi]
+      summary: Lấy POI theo mã QR
+      parameters:
+        - name: qrCode
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: POI tương ứng với QR
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PoiDetail"
+        "404":
+          description: Không tìm thấy
+
+  # ─── AUDIO ─────────────────────────────────────────────────────────────────
+  /audio:
+    get:
+      operationId: listAudioFiles
+      tags: [audio]
+      summary: Danh sách file audio
+      parameters:
+        - name: poiId
+          in: query
+          schema:
+            type: integer
+        - name: languageCode
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Danh sách audio
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AudioFile"
+    post:
+      operationId: createAudioFile
+      tags: [audio]
+      summary: Tạo bản ghi audio mới
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAudioInput"
+      responses:
+        "201":
+          description: Audio đã tạo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AudioFile"
+
+  /audio/{id}:
+    delete:
+      operationId: deleteAudioFile
+      tags: [audio]
+      summary: Xóa file audio
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Đã xóa
+
+  # ─── TRANSLATION ───────────────────────────────────────────────────────────
+  /translations:
+    get:
+      operationId: listTranslations
+      tags: [translation]
+      summary: Danh sách bản dịch
+      parameters:
+        - name: poiId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Danh sách bản dịch
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Translation"
+    post:
+      operationId: createTranslation
+      tags: [translation]
+      summary: Thêm bản dịch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTranslationInput"
+      responses:
+        "201":
+          description: Bản dịch đã tạo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Translation"
+
+  /translations/{id}:
+    put:
+      operationId: updateTranslation
+      tags: [translation]
+      summary: Cập nhật bản dịch
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTranslationInput"
+      responses:
+        "200":
+          description: Đã cập nhật
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Translation"
+    delete:
+      operationId: deleteTranslation
+      tags: [translation]
+      summary: Xóa bản dịch
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Đã xóa
+
+  # ─── TOUR ──────────────────────────────────────────────────────────────────
+  /tours:
+    get:
+      operationId: listTours
+      tags: [tour]
+      summary: Danh sách tour
+      responses:
+        "200":
+          description: Danh sách tour
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tour"
+    post:
+      operationId: createTour
+      tags: [tour]
+      summary: Tạo tour mới
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTourInput"
+      responses:
+        "201":
+          description: Tour đã tạo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tour"
+
+  /tours/{id}:
+    get:
+      operationId: getTourById
+      tags: [tour]
+      summary: Chi tiết tour
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Chi tiết tour kèm danh sách POI
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TourDetail"
+    put:
+      operationId: updateTour
+      tags: [tour]
+      summary: Cập nhật tour
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTourInput"
+      responses:
+        "200":
+          description: Tour đã cập nhật
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tour"
+    delete:
+      operationId: deleteTour
+      tags: [tour]
+      summary: Xóa tour
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Đã xóa
+
+  # ─── HISTORY ───────────────────────────────────────────────────────────────
+  /history:
+    post:
+      operationId: recordHistory
+      tags: [history]
+      summary: Ghi lại sự kiện nghe thuyết minh
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateHistoryInput"
+      responses:
+        "201":
+          description: Đã ghi nhận
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/History"
+
+  /analytics/top-pois:
+    get:
+      operationId: getTopPois
+      tags: [history]
+      summary: Top POI được nghe nhiều nhất
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Thống kê top POI
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PoiStat"
+
+  /analytics/summary:
+    get:
+      operationId: getAnalyticsSummary
+      tags: [history]
+      summary: Tổng quan thống kê
+      responses:
+        "200":
+          description: Tổng quan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsSummary"
+
+  # ─── LANGUAGE ──────────────────────────────────────────────────────────────
+  /languages:
+    get:
+      operationId: listLanguages
+      tags: [language]
+      summary: Danh sách ngôn ngữ hỗ trợ
+      responses:
+        "200":
+          description: Danh sách ngôn ngữ
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Language"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    # ── POI ──────────────────────────────────────────────────────────────────
+    Poi:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        radius:
+          type: number
+          description: Bán kính geofence (mét)
+        priority:
+          type: integer
+          description: Độ ưu tiên (1 = cao nhất)
+        qrCode:
+          type: string
+        tourId:
+          type: integer
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, lat, lng, radius, priority, isActive, createdAt]
+
+    PoiDetail:
+      allOf:
+        - $ref: "#/components/schemas/Poi"
+        - type: object
+          properties:
+            translations:
+              type: array
+              items:
+                $ref: "#/components/schemas/Translation"
+            audioFiles:
+              type: array
+              items:
+                $ref: "#/components/schemas/AudioFile"
+
+    NearbyPoi:
+      allOf:
+        - $ref: "#/components/schemas/Poi"
+        - type: object
+          properties:
+            distance:
+              type: number
+              description: Khoảng cách (mét)
+            narrativeText:
+              type: string
+              description: Nội dung thuyết minh theo ngôn ngữ
+            audioUrl:
+              type: string
+              description: URL file audio (nếu có)
+          required: [distance]
+
+    CreatePoiInput:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        radius:
+          type: number
+          default: 30
+        priority:
+          type: integer
+          default: 5
+        tourId:
+          type: integer
+        isActive:
+          type: boolean
+          default: true
+      required: [name, lat, lng]
+
+    # ── AUDIO ─────────────────────────────────────────────────────────────────
+    AudioFile:
+      type: object
+      properties:
+        id:
+          type: integer
+        poiId:
+          type: integer
+        languageCode:
+          type: string
+        fileUrl:
+          type: string
+        durationSeconds:
+          type: integer
+        fileSize:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, poiId, languageCode, fileUrl, createdAt]
+
+    CreateAudioInput:
+      type: object
+      properties:
+        poiId:
+          type: integer
+        languageCode:
+          type: string
+        fileUrl:
+          type: string
+        durationSeconds:
+          type: integer
+        fileSize:
+          type: integer
+      required: [poiId, languageCode, fileUrl]
+
+    # ── TRANSLATION ───────────────────────────────────────────────────────────
+    Translation:
+      type: object
+      properties:
+        id:
+          type: integer
+        poiId:
+          type: integer
+        languageCode:
+          type: string
+        narrativeText:
+          type: string
+          description: Nội dung thuyết minh
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, poiId, languageCode, narrativeText, createdAt]
+
+    CreateTranslationInput:
+      type: object
+      properties:
+        poiId:
+          type: integer
+        languageCode:
+          type: string
+        narrativeText:
+          type: string
+        title:
+          type: string
+      required: [poiId, languageCode, narrativeText]
+
+    # ── TOUR ──────────────────────────────────────────────────────────────────
+    Tour:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        streetName:
+          type: string
+          description: Tên phố ẩm thực
+        isActive:
+          type: boolean
+        totalPois:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, streetName, isActive, createdAt]
+
+    TourDetail:
+      allOf:
+        - $ref: "#/components/schemas/Tour"
+        - type: object
+          properties:
+            pois:
+              type: array
+              items:
+                $ref: "#/components/schemas/Poi"
+
+    CreateTourInput:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        streetName:
+          type: string
+        isActive:
+          type: boolean
+          default: true
+      required: [name, streetName]
+
+    # ── HISTORY ───────────────────────────────────────────────────────────────
+    History:
+      type: object
+      properties:
+        id:
+          type: integer
+        poiId:
+          type: integer
+        languageCode:
+          type: string
+        triggerType:
+          type: string
+          enum: [gps, qr, manual]
+        listenDurationSeconds:
+          type: integer
+        sessionId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, poiId, languageCode, triggerType, createdAt]
+
+    CreateHistoryInput:
+      type: object
+      properties:
+        poiId:
+          type: integer
+        languageCode:
+          type: string
+        triggerType:
+          type: string
+          enum: [gps, qr, manual]
+        listenDurationSeconds:
+          type: integer
+        sessionId:
+          type: string
+      required: [poiId, languageCode, triggerType]
+
+    PoiStat:
+      type: object
+      properties:
+        poiId:
+          type: integer
+        poiName:
+          type: string
+        totalPlays:
+          type: integer
+        avgListenDuration:
+          type: number
+      required: [poiId, poiName, totalPlays]
+
+    AnalyticsSummary:
+      type: object
+      properties:
+        totalPois:
+          type: integer
+        totalPlays:
+          type: integer
+        totalTours:
+          type: integer
+        totalAudioFiles:
+          type: integer
+        topLanguage:
+          type: string
+        avgListenDuration:
+          type: number
+      required: [totalPois, totalPlays, totalTours, totalAudioFiles]
+
+    # ── LANGUAGE ──────────────────────────────────────────────────────────────
+    Language:
+      type: object
+      properties:
+        code:
+          type: string
+          description: "Mã ngôn ngữ (vi, en, zh, ko, ja, fr)"
+        name:
+          type: string
+        nativeName:
+          type: string
+        isActive:
+          type: boolean
+      required: [code, name, isActive]
